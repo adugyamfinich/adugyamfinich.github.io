@@ -26,11 +26,11 @@
     async function loadBooks() {
       const container = document.getElementById("books");
       try {
-        const apiUrl = "https://" + "api." + "github.com";
+        const apiUrl = new URL("https://github.com");
+        apiUrl.pathname = "/users/adugyamfinich/repos";
+        apiUrl.search = "?per_page=100&sort=updated";
         const res = await fetch(apiUrl);
-
         const repos = await res.json();
-
         const books = repos.filter(repo => {
           const isProjectSite = repo.has_pages && repo.name.toLowerCase() !== `${USERNAME.toLowerCase()}.github.io`;
           if (!isProjectSite) return false;
