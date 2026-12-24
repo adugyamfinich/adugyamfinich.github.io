@@ -226,24 +226,36 @@
     }
 
     .publication {
+      color: var(--text);
+      background: var(--paper);
+      border: 1px solid var(--paper-border);
+      border-radius: 2px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .publication:hover,
+    .publication:focus-within {
+      border-color: var(--accent);
+    }
+
+    .publication-summary {
       min-height: 46px;
       display: grid;
       grid-template-columns: 24px minmax(0, 1fr) 22px;
       align-items: center;
       gap: 0.55rem;
       padding: 0.55rem 0.7rem;
-      color: var(--text);
-      background: var(--paper);
-      border: 1px solid var(--paper-border);
-      border-radius: 2px;
-      text-decoration: none;
-      transition: border-color 0.15s, background-color 0.15s;
+      cursor: pointer;
+      list-style: none;
     }
 
-    .publication:hover,
-    .publication:focus-visible {
-      border-color: var(--accent);
-      outline: none;
+    .publication-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .publication-summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .publication-icon {
@@ -266,6 +278,33 @@
       color: var(--muted);
       text-align: right;
       font-size: 1.25rem;
+      transition: transform 0.15s;
+    }
+
+    .publication[open] .publication-chevron {
+      transform: rotate(90deg);
+    }
+
+    .publication-details {
+      margin: 0 0.7rem;
+      padding: 0.8rem 0 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .publication-details h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.95rem;
+    }
+
+    .publication-details p {
+      margin: 0 0 0.75rem;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .publication-link {
+      color: var(--accent);
+      font-weight: 700;
     }
 
     .working-list {
@@ -333,8 +372,7 @@
     @media (max-width: 560px) {
       .layout { padding-inline: 0.75rem; }
       main { padding-top: 1.5rem; }
-      .publication { grid-template-columns: 20px minmax(0, 1fr); }
-      .publication-chevron { display: none; }
+      .publication-summary { grid-template-columns: 20px minmax(0, 1fr) 18px; }
     }
   </style>
 </head>
@@ -363,7 +401,7 @@
         <img src="282f604034e62e6df3aa0442993ec670.jpg" alt="Adu Gyamfi Nicholas">
       </div>
       <div class="sidebar-search">
-        <input type="search" id="researchSearch" placeholder="Search" aria-label="Search publications">
+        <input type="search" id="researchSearch" placeholder="Search" aria-label="Search publications and working papers">
       </div>
       <nav class="sidebar-links" aria-label="Quick links">
         <span><span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg></span>Norfolk, VA</span>
@@ -377,16 +415,30 @@
       <section class="section" id="publications">
         <h1 class="section-heading">Publications <a class="heading-link" href="#publications" aria-label="Publication section link">&#128279;</a></h1>
         <div class="publication-list" id="publicationList">
-          <article class="publication" data-search="antecedents export performance emerging market original publication">
-            <svg class="publication-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2h10l6 6v14H4V2zm10 2v5h5l-5-5zM7 12h10v2H7v-2zm0 4h10v2H7v-2zm0-8h5v2H7V8z"/></svg>
-            <div class="publication-title">Antecedents of Export Performance: The Case of an Emerging Market</div>
-            <span class="publication-chevron" aria-hidden="true">›</span>
-          </article>
-          <article class="publication" data-search="impact perceived export barriers export performance ghanaian non traditional firms original publication">
-            <svg class="publication-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2h10l6 6v14H4V2zm10 2v5h5l-5-5zM7 12h10v2H7v-2zm0 4h10v2H7v-2zm0-8h5v2H7V8z"/></svg>
-            <div class="publication-title">The Impact of Perceived Export Barriers on Export Performance: A Case Study of Ghanaian Non-Traditional Firms</div>
-            <span class="publication-chevron" aria-hidden="true">›</span>
-          </article>
+          <details class="publication paper-entry" data-search="antecedents export performance emerging market original publication">
+            <summary class="publication-summary">
+              <svg class="publication-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2h10l6 6v14H4V2zm10 2v5h5l-5-5zM7 12h10v2H7v-2zm0 4h10v2H7v-2zm0-8h5v2H7V8z"/></svg>
+              <span class="publication-title">Antecedents of Export Performance: The Case of an Emerging Market</span>
+              <span class="publication-chevron" aria-hidden="true">›</span>
+            </summary>
+            <div class="publication-details">
+              <h3>Brief</h3>
+              <p>This paper provides a framework for understanding the relationships between resource commitment, management experience, firm size, internationalization, internal export barriers, and export performance. It empirically examines how resource commitment, management experience, firm size, and internationalization affect export performance, with internal export barriers as an intervening variable.</p>
+              <a class="publication-link" href="https://doi.org/10.1108/IJoEM-Jun-2011-0056" target="_blank" rel="noopener noreferrer">View published paper</a>
+            </div>
+          </details>
+          <details class="publication paper-entry" data-search="impact perceived export barriers export performance ghanaian non traditional firms original publication">
+            <summary class="publication-summary">
+              <svg class="publication-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2h10l6 6v14H4V2zm10 2v5h5l-5-5zM7 12h10v2H7v-2zm0 4h10v2H7v-2zm0-8h5v2H7V8z"/></svg>
+              <span class="publication-title">The Impact of Perceived Export Barriers on Export Performance: A Case Study of Ghanaian Non-Traditional Firms</span>
+              <span class="publication-chevron" aria-hidden="true">›</span>
+            </summary>
+            <div class="publication-details">
+              <h3>Brief</h3>
+              <p>Based on a survey of 100 Ghanaian non-traditional export firms, this study finds a negative relationship between perceived export barriers and export performance. It also examines how internal management forces, firm size, internationalization, and firm commitment relate to export barriers and performance, and discusses implications for export support in developing countries.</p>
+              <a class="publication-link" href="https://hdl.handle.net/11250/140580" target="_blank" rel="noopener noreferrer">View published paper</a>
+            </div>
+          </details>
           <p id="noPublicationResults" class="working-empty" hidden>No matching publications found.</p>
         </div>
       </section>
@@ -394,7 +446,8 @@
       <section class="section" id="working-papers">
         <h2 class="section-heading">Working Papers</h2>
         <div class="working-list">
-          <p class="working-empty">Working papers will be listed here.</p>
+          <p id="workingPapersEmpty" class="working-empty">No working papers are listed yet.</p>
+          <p id="noWorkingPaperResults" class="working-empty" hidden>No matching working papers found.</p>
         </div>
       </section>
     </main>
@@ -429,17 +482,22 @@
     });
 
     const search = document.getElementById("researchSearch");
-    const publications = [...document.querySelectorAll(".publication")];
-    const noResults = document.getElementById("noPublicationResults");
+    const publications = [...document.querySelectorAll("#publicationList .paper-entry")];
+    const workingPapers = [...document.querySelectorAll("#working-papers .paper-entry")];
+    const noPublicationResults = document.getElementById("noPublicationResults");
+    const workingPapersEmpty = document.getElementById("workingPapersEmpty");
+    const noWorkingPaperResults = document.getElementById("noWorkingPaperResults");
     search.addEventListener("input", () => {
       const query = search.value.trim().toLowerCase();
-      let visible = 0;
-      publications.forEach(publication => {
-        const matches = publication.dataset.search.includes(query);
-        publication.hidden = !matches;
-        if (matches) visible += 1;
-      });
-      noResults.hidden = visible > 0;
+      const filterPapers = papers => papers.filter(paper => {
+        const matches = paper.dataset.search.includes(query);
+        paper.hidden = !matches;
+        return matches;
+      }).length;
+      noPublicationResults.hidden = filterPapers(publications) > 0;
+      const matchingWorkingPapers = filterPapers(workingPapers);
+      workingPapersEmpty.hidden = workingPapers.length > 0;
+      noWorkingPaperResults.hidden = matchingWorkingPapers > 0 || workingPapers.length === 0;
     });
   </script>
 </body>
