@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My GitHub Books</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1f2328; }
+    h1 { border-bottom: 1px solid #d0d7de; padding-bottom: 0.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .card { border: 1px solid #d0d7de; border-radius: 8px; padding: 1.25rem; text-decoration: none; color: inherit; transition: border-color 0.15s; }
+    .card:hover { border-color: #0969da; }
+    .card h2 { margin: 0 0 0.4rem; font-size: 1.15rem; color: #0969da; }
+    .card p { margin: 0; font-size: 0.9rem; color: #59636e; }
+  </style>
+</head>
+<body>
+  <h1>My Published Books</h1>
+  <div id="books" class="grid">Loading books...</div>
+
+  <script>
+    const USERNAME = "adugyamfinich";
+    const FILTER_BY_TOPIC = false;
+    const REQUIRED_TOPIC = "github-book";
+
+    async function loadBooks() {
+      const container = document.getElementById("books");
+      try {
+        const res = await fetch(`https://github.com{USERNAME}/repos?per_page=100&sort=updated`);
+        const repos = await res.json();
+
+        const books = repos.filter(repo => {
+          const isProjectSite = repo.has_pages && repo.name.toLowerCase() !== `${USERNAME.toLowerCase()}.github.io`;
+          if (!isProjectSite) return false;
+          if (FILTER_BY_TOPIC) return repo.topics && repo.topics.includes(REQUIRED_TOPIC);
+          return true;
+        });
+
+        if (books.length === 0) {
+          container.innerHTML = "<p>No published books found yet.</p>";
+          return;
+        }
+
+        container.innerHTML = books.map(book => {
+          const url = book.homepage || `https://${USERNAME}.github.io/${book.name}/`;
+          const title = book.name.replace(/[-_]/g, " ");
+          const desc = book.description || "Read online";
+          return `
+            <a class="card" href="${url}">
+              <h2>${title}</h2>
+              <p>${desc}</p>
+            </a>
+          `;
+        }).join("");
+      } catch (err) {
+        container.innerHTML = "<p>Could not load books right now.</p>";
+      }
+    }
+
+    loadBooks();
+  </script>
+</body>
+</html>
