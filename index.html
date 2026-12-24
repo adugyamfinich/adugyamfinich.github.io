@@ -7,12 +7,25 @@
   <style>
     :root {
       --bg: #ffffff;
+      --card-bg: #ffffff;
       --text: #1f2328;
       --muted: #59636e;
       --border: #d0d7de;
       --accent: #0969da;
       --tag-bg: #ddf4ff;
       --tag-text: #0969da;
+      --shadow: rgba(31, 35, 40, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --tag-bg: rgba(56, 139, 253, 0.15);
+      --tag-text: #58a6ff;
+      --shadow: rgba(1, 4, 9, 0.4);
     }
     * { box-sizing: border-box; }
     body {
@@ -23,15 +36,23 @@
       line-height: 1.6;
       color: var(--text);
       background: var(--bg);
+      transition: background-color 0.2s, color 0.2s;
     }
     nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
       padding-bottom: 1rem;
       margin-bottom: 2rem;
       border-bottom: 1px solid var(--border);
       font-size: 0.95rem;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
     }
     nav a {
       text-decoration: none;
@@ -40,6 +61,18 @@
     }
     nav a:hover, nav a.active {
       color: var(--accent);
+    }
+    .theme-btn {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .theme-btn:hover {
+      border-color: var(--accent);
     }
     header {
       margin-bottom: 1.75rem;
@@ -57,6 +90,8 @@
       width: 100%;
       padding: 0.65rem 0.9rem;
       font-size: 0.95rem;
+      color: var(--text);
+      background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 8px;
       margin-bottom: 1.5rem;
@@ -64,7 +99,7 @@
     }
     .search-box:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.12);
+      box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
     }
     .grid {
       display: grid;
@@ -75,6 +110,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 1.25rem;
@@ -85,7 +121,7 @@
     .card:hover {
       border-color: var(--accent);
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(31, 35, 40, 0.08);
+      box-shadow: 0 4px 12px var(--shadow);
     }
     .card h2 {
       margin: 0 0 0.45rem;
@@ -124,13 +160,16 @@
 <body>
 
   <nav>
-    <a href="index.html" class="active">Books &amp; Labs</a>
-    <a href="Home.html">Home</a>
-    <a href="About%20Me.html">About Me</a>
-    <a href="Research.html">Research</a>
-    <a href="Teaching.html">Teaching</a>
-    <a href="Projects.html">Projects</a>
-    <a href="CV.html">CV</a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Books &amp; Labs</a>
+      <a href="Home.html">Home</a>
+      <a href="About%20Me.html">About Me</a>
+      <a href="Research.html">Research</a>
+      <a href="Teaching.html">Teaching</a>
+      <a href="Projects.html">Projects</a>
+      <a href="CV.html">CV</a>
+    </div>
+    <button id="themeToggle" class="theme-btn" type="button">Dark Mode</button>
   </nav>
 
   <header>
@@ -149,6 +188,28 @@
   <div id="books" class="grid">Loading books...</div>
 
   <script>
+    // Theme toggle logic
+    const themeBtn = document.getElementById("themeToggle");
+    const savedTheme = localStorage.getItem("theme") || "light";
+    if (savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      themeBtn.textContent = "Light Mode";
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem("theme", "light");
+        themeBtn.textContent = "Dark Mode";
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("theme", "dark");
+        themeBtn.textContent = "Light Mode";
+      }
+    });
+
+    // Books loader logic
     const USERNAME = "adugyamfinich";
     const FILTER_BY_TOPIC = false;
     const REQUIRED_TOPIC = "github-book";
