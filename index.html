@@ -27,6 +27,7 @@
       const container = document.getElementById("books");
       try {
         const apiUrl = new URL("https://github.com");
+        apiUrl.hostname = "api." + "github.com";
         apiUrl.pathname = "/users/adugyamfinich/repos";
         apiUrl.search = "?per_page=100&sort=updated";
         const res = await fetch(apiUrl);
