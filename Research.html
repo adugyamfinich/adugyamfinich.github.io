@@ -450,10 +450,11 @@
 
       <section class="section" id="working-papers">
         <h2 class="section-heading">Working Papers</h2>
-        <div class="working-list">
+        <div class="working-list" id="workingPaperList">
+          <p id="gpisLoadStatus" class="working-empty" role="status" aria-live="polite">Loading GPIS project PDFs…</p>
           <p id="noWorkingPaperResults" class="working-empty" hidden>No matching working papers found.</p>
           <h3 class="working-group-heading">GPIS</h3>
-          <details class="publication paper-entry" data-search="gpis global vaccine inequality critical theory postmodernist vaccine disparity covid 19">
+          <details class="publication paper-entry" data-file="CT&PostModernism.pdf" data-search="gpis global vaccine inequality critical theory postmodernist vaccine disparity covid 19">
             <summary class="publication-summary">
               <svg class="publication-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2h10l6 6v14H4V2zm10 2v5h5l-5-5zM7 12h10v2H7v-2zm0 4h10v2H7v-2zm0-8h5v2H7V8z"/></svg>
               <span class="publication-title">Why Does Global Vaccine Inequality Persist? A Critical Theory and Postmodernist Evaluation of Vaccine Disparity During the COVID-19 Pandemic</span>
@@ -465,7 +466,7 @@
               <a class="publication-link" href="working-papers/GPIS/CT%26PostModernism.pdf" target="_blank" rel="noopener noreferrer">View project PDF</a>
             </div>
           </details>
-          <details class="publication paper-entry" data-search="gpis quantifying privacy utility trade off assignment project pdf">
+          <details class="publication paper-entry" data-file="Quantifying the Privacy-Utility Trade-Off.pdf" data-search="gpis quantifying privacy utility trade off assignment project pdf">
             <summary class="publication-summary">
               <svg class="publication-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2h10l6 6v14H4V2zm10 2v5h5l-5-5zM7 12h10v2H7v-2zm0 4h10v2H7v-2zm0-8h5v2H7V8z"/></svg>
               <span class="publication-title">Quantifying the Privacy-Utility Trade-Off</span>
@@ -477,7 +478,7 @@
               <a class="publication-link" href="working-papers/GPIS/Quantifying%20the%20Privacy-Utility%20Trade-Off.pdf" target="_blank" rel="noopener noreferrer">View project PDF</a>
             </div>
           </details>
-          <p class="working-empty"><a class="publication-link" href="https://github.com/adugyamfinich/adugyamfinich.github.io/tree/main/working-papers/GPIS" target="_blank" rel="noopener noreferrer">Add or browse more GPIS project files on GitHub</a></p>
+          <p class="working-empty" id="gpisFolderLink"><a class="publication-link" href="https://github.com/adugyamfinich/adugyamfinich.github.io/tree/main/working-papers/GPIS" target="_blank" rel="noopener noreferrer">Add or browse more GPIS project files on GitHub</a></p>
         </div>
       </section>
     </main>
@@ -513,19 +514,91 @@
 
     const search = document.getElementById("researchSearch");
     const publications = [...document.querySelectorAll("#publicationList .paper-entry")];
-    const workingPapers = [...document.querySelectorAll("#working-papers .paper-entry")];
+    const workingPaperList = document.getElementById("workingPaperList");
+    let workingPapers = [...workingPaperList.querySelectorAll(".paper-entry")];
     const noPublicationResults = document.getElementById("noPublicationResults");
     const noWorkingPaperResults = document.getElementById("noWorkingPaperResults");
-    search.addEventListener("input", () => {
+    const gpisLoadStatus = document.getElementById("gpisLoadStatus");
+
+    const filterPapers = (papers, query) => papers.filter(paper => {
+      const matches = paper.dataset.search.includes(query);
+      paper.hidden = !matches;
+      return matches;
+    }).length;
+
+    const applySearch = () => {
       const query = search.value.trim().toLowerCase();
-      const filterPapers = papers => papers.filter(paper => {
-        const matches = paper.dataset.search.includes(query);
-        paper.hidden = !matches;
-        return matches;
-      }).length;
-      noPublicationResults.hidden = filterPapers(publications) > 0;
-      noWorkingPaperResults.hidden = filterPapers(workingPapers) > 0;
-    });
+      noPublicationResults.hidden = filterPapers(publications, query) > 0;
+      noWorkingPaperResults.hidden = filterPapers(workingPapers, query) > 0;
+    };
+
+    const createGpisPdfCard = fileName => {
+      const title = fileName.replace(/\.pdf$/i, "").replace(/[-_]+/g, " ");
+      const card = document.createElement("details");
+      card.className = "publication paper-entry";
+      card.dataset.file = fileName;
+      card.dataset.search = `gpis ${fileName.toLowerCase().replace(/\.pdf$/i, "").replace(/[^a-z0-9]+/g, " ").trim()}`;
+
+      const summary = document.createElement("summary");
+      summary.className = "publication-summary";
+      summary.append(document.querySelector("#workingPaperList .publication-icon").cloneNode(true));
+
+      const titleElement = document.createElement("span");
+      titleElement.className = "publication-title";
+      titleElement.textContent = title;
+      summary.append(titleElement);
+
+      const chevron = document.createElement("span");
+      chevron.className = "publication-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      chevron.textContent = "›";
+      summary.append(chevron);
+      card.append(summary);
+
+      const details = document.createElement("div");
+      details.className = "publication-details";
+      const heading = document.createElement("h3");
+      heading.textContent = "Project PDF";
+      const description = document.createElement("p");
+      description.textContent = "Open the PDF to view this GPIS assignment project.";
+      const link = document.createElement("a");
+      link.className = "publication-link";
+      link.href = `working-papers/GPIS/${encodeURIComponent(fileName)}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "View project PDF";
+      details.append(heading, description, link);
+      card.append(details);
+      return card;
+    };
+
+    const loadGpisPdfs = async () => {
+      try {
+        const response = await fetch("https://api.github.com/repos/adugyamfinich/adugyamfinich.github.io/contents/working-papers/GPIS?ref=main");
+        if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+        const files = await response.json();
+        if (!Array.isArray(files)) throw new Error("GitHub returned an unexpected folder listing");
+
+        const existingFiles = new Set(
+          [...workingPaperList.querySelectorAll(".paper-entry[data-file]")].map(card => card.dataset.file)
+        );
+        const folderLink = document.getElementById("gpisFolderLink");
+        files
+          .filter(file => file.type === "file" && /\.pdf$/i.test(file.name) && !existingFiles.has(file.name))
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .forEach(file => workingPaperList.insertBefore(createGpisPdfCard(file.name), folderLink));
+
+        workingPapers = [...workingPaperList.querySelectorAll(".paper-entry")];
+        gpisLoadStatus.hidden = true;
+        applySearch();
+      } catch (error) {
+        console.error("Unable to load GPIS PDF files from GitHub.", error);
+        gpisLoadStatus.textContent = "Could not load the latest GPIS PDFs automatically. Use the GitHub folder link below to browse them.";
+      }
+    };
+
+    search.addEventListener("input", applySearch);
+    loadGpisPdfs();
   </script>
 </body>
 </html>
