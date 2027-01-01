@@ -15,6 +15,10 @@ You do not need to edit `Research.html` for a new PDF to appear.
 5. Once GitHub Pages finishes updating, refresh the Research page. Expand the
    new card and choose **View project PDF**.
 
+To remove a project from the website, delete its PDF from this folder and
+commit that change. Its card will disappear from the Research page after the
+update.
+
 The card title comes from the filename without `.pdf`. For example,
 `My-GPIS-Project.pdf` appears as **My-GPIS-Project**. The card includes a short
 standard message and a link to open the PDF.

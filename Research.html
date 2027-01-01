@@ -579,12 +579,17 @@
         const files = await response.json();
         if (!Array.isArray(files)) throw new Error("GitHub returned an unexpected folder listing");
 
+        const pdfFiles = files.filter(file => file.type === "file" && /\.pdf$/i.test(file.name));
+        const folderFiles = new Set(pdfFiles.map(file => file.name));
+        workingPaperList.querySelectorAll(".paper-entry[data-file]").forEach(card => {
+          if (!folderFiles.has(card.dataset.file)) card.remove();
+        });
         const existingFiles = new Set(
           [...workingPaperList.querySelectorAll(".paper-entry[data-file]")].map(card => card.dataset.file)
         );
         const folderLink = document.getElementById("gpisFolderLink");
-        files
-          .filter(file => file.type === "file" && /\.pdf$/i.test(file.name) && !existingFiles.has(file.name))
+        pdfFiles
+          .filter(file => !existingFiles.has(file.name))
           .sort((a, b) => a.name.localeCompare(b.name))
           .forEach(file => workingPaperList.insertBefore(createGpisPdfCard(file.name), folderLink));
 
